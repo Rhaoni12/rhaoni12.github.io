@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rMax9K — Utilitários Android Gratuitos e Open-Source</title>
+  <meta name="description" content="Aplicativos Android gratuitos, offline e sem anúncios: LinkPad, InTela e RotaScan.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #07090e;
+      --bg-gradient: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 40%),
+                     radial-gradient(circle at 85% 30%, rgba(245, 158, 11, 0.07), transparent 45%),
+                     linear-gradient(180deg, #07090e 0%, #0b0f17 50%, #0d121c 100%);
+      --surface-card: rgba(16, 21, 31, 0.8);
+      --surface-elevated: rgba(24, 31, 46, 0.92);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-highlight: rgba(56, 189, 248, 0.35);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-primary: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --btn-primary-bg: #f1f5f9;
+      --btn-primary-text: #090d16;
+      --btn-primary-hover: #ffffff;
+      --shadow-card: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+      --grid-dot: rgba(148, 163, 184, 0.12);
+    }
+
+    [data-theme="solaris"] {
+      --bg-base: #f8f6f0;
+      --bg-gradient: radial-gradient(circle at 15% 10%, rgba(217, 119, 6, 0.08), transparent 45%),
+                     radial-gradient(circle at 85% 30%, rgba(2, 132, 199, 0.06), transparent 45%),
+                     linear-gradient(180deg, #f8f6f0 0%, #f2efe6 100%);
+      --surface-card: rgba(255, 253, 248, 0.9);
+      --surface-elevated: #ffffff;
+      --border-subtle: rgba(120, 113, 108, 0.18);
+      --border-highlight: rgba(217, 119, 6, 0.4);
+      --text-primary: #1c1917;
+      --text-secondary: #57534e;
+      --text-muted: #78716c;
+      --accent-primary: #0284c7;
+      --accent-amber: #d97706;
+      --accent-emerald: #059669;
+      --btn-primary-bg: #1c1917;
+      --btn-primary-text: #fafaf9;
+      --btn-primary-hover: #292524;
+      --shadow-card: 0 20px 40px -15px rgba(28, 25, 23, 0.08);
+      --grid-dot: rgba(120, 113, 108, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      background-image: var(--bg-gradient);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .dot-pattern {
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 28px 28px;
+      z-index: 0;
+      pointer-events: none;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 100%);
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 9, 14, 0.68);
+    }
+
+    [data-theme="solaris"] header {
+      background: rgba(248, 246, 240, 0.8);
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.72rem;
+      color: var(--accent-primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .theme-toggle:hover { border-color: var(--border-highlight); }
+
+    .hero {
+      padding: 68px 0 52px;
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px var(--accent-emerald);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.4vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .trust-item {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .apps-section {
+      padding: 20px 0 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .app-card {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 36px;
+      align-items: center;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 36px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(14px);
+      transition: border-color 0.25s ease;
+    }
+
+    .app-card:hover { border-color: var(--border-highlight); }
+
+    .app-card.reverse { grid-template-columns: 0.75fr 1.25fr; }
+    .app-card.reverse .app-visual { order: -1; }
+
+    .app-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .app-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent-primary);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .app-tag.amber {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--accent-amber);
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+
+    .app-tag.emerald {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--accent-emerald);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .pkg-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .app-content h2 {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .app-desc {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .check-icon {
+      color: var(--accent-emerald);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+
+    .btn-primary:hover {
+      background: var(--btn-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover { border-color: var(--border-highlight); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+      font-size: 0.85rem;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      border-color: var(--text-muted);
+    }
+
+    .app-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .phone-mockup {
+      width: 245px;
+      aspect-ratio: 9 / 19.5;
+      border-radius: 30px;
+      padding: 8px;
+      background: linear-gradient(145deg, #272e3f, #111520);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #0d1117;
+    }
+
+    .phone-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .compatibility-box {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 60px;
+      backdrop-filter: blur(12px);
+    }
+
+    .compatibility-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .compatibility-header h3 { font-size: 1.15rem; font-weight: 600; }
+
+    .hardware-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .hw-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .compatibility-box p {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .feedback-links { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 28px 0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    footer a { color: var(--text-secondary); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-highlight);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 860px) {
+      .app-card, .app-card.reverse {
+        grid-template-columns: 1fr;
+        padding: 26px 20px;
+        gap: 26px;
+      }
+      .app-card.reverse .app-visual { order: 0; }
+      .phone-mockup { width: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <div class="dot-pattern"></div>
+
+  <header>
+    <div class="container nav-bar">
+      <a href="#" class="brand">
+        <span>rMax9K</span>
+        <span class="brand-badge">OPEN-SOURCE</span>
+      </a>
+      <div class="nav-actions">
+        <a href="https://github.com/Rhaoni12" target="_blank" rel="noopener" class="btn btn-ghost">GitHub @Rhaoni12</a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema visual">
+          <span id="themeLabel">Tema: Obsidian</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-pill">
+        <span class="status-dot"></span>
+        <span>100% Gratuitos • Sem Anúncios • Funcionamento Offline</span>
+      </div>
+      <h1>Utilitários Android diretos ao ponto para TV, Rede Local e Logística.</h1>
+      <p>Aplicativos leves desenvolvidos para resolver problemas reais do dia a dia sem assinaturas, sem telemetria e com código aberto no GitHub.</p>
+      <div class="trust-strip">
+        <div class="trust-item">✓ APKs assinados (rMax9K)</div>
+        <div class="trust-item">✓ Compatível com Obtainium</div>
+        <div class="trust-item">✓ Zero rastreadores</div>
+      </div>
+    </section>
+
+    <section class="apps-section">
+      <!-- LINKPAD -->
+      <article class="app-card">
+        <div class="app-content">
+          <div class="app-meta">
+            <span class="app-tag amber">Bluetooth HID • TV & PC</span>
+            <span class="pkg-id">br.com.rmax9k.linkpad</span>
+          </div>
+          <h2>LinkPad</h2>
+          <p class="app-desc">Transforme o smartphone em um controle remoto Bluetooth, touchpad e teclado completo para Smart TVs, TV Box e computadores — sem precisar instalar nada na TV.</p>
+          <ul class="feature-list">
+            <li><span class="check-icon">✓</span> Conexão nativa via perfil Bluetooth HID (baixa latência)</li>
+            <li><span class="check-icon">✓</span> D-Pad, controles de mídia, touchpad e envio de texto rápido</li>
+            <li><span class="check-icon">✓</span> Temporizador de desligamento (Sleep Timer) em segundo plano</li>
+          </ul>
+          <div class="action-group">
+            <a href="https://github.com/Rhaoni12/LinkPad/releases/latest/download/LinkPad-release.apk" class="btn btn-primary">Baixar APK (Última Versão)</a>
+            <button class="btn btn-secondary" onclick="copyRepo('https://github.com/Rhaoni12/LinkPad')">Copiar p/ Obtainium</button>
+            <a href="https://github.com/Rhaoni12/LinkPad" target="_blank" rel="noopener" class="btn btn-ghost">Código & PC Server</a>
+          </div>
+        </div>
+        <div class="app-visual">
+          <div class="phone-mockup">
+            <div class="phone-screen">
+              <img src="LinkPad.jpeg" alt="Tela do aplicativo LinkPad conectado via Bluetooth a uma Android TV">
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- INTELA -->
+      <article class="app-card reverse">
+        <div class="app-content">
+          <div class="app-meta">
+            <span class="app-tag">Rede Local • Wi-Fi</span>
+            <span class="pkg-id">br.com.rmax9k.intela</span>
+          </div>
+          <h2>InTela</h2>
+          <p class="app-desc">Envie APKs, vídeos e pastas inteiras entre celular, Smart TV e PC pela rede Wi-Fi local usando apenas o navegador do aparelho de destino.</p>
+          <ul class="feature-list">
+            <li><span class="check-icon">✓</span> Pareamento instantâneo por QR Code ou endereço local</li>
+            <li><span class="check-icon">✓</span> Interface web adaptada para controle remoto de Smart TVs</li>
+            <li><span class="check-icon">✓</span> Transferência direta na rede local sem depender de internet ou nuvem</li>
+          </ul>
+          <div class="action-group">
+            <a href="https://github.com/Rhaoni12/InTela/releases/latest/download/InTela-release.apk" class="btn btn-primary">Baixar APK (Última Versão)</a>
+            <button class="btn btn-secondary" onclick="copyRepo('https://github.com/Rhaoni12/InTela')">Copiar p/ Obtainium</button>
+            <a href="https://github.com/Rhaoni12/InTela" target="_blank" rel="noopener" class="btn btn-ghost">Ver no GitHub</a>
+          </div>
+        </div>
+        <div class="app-visual">
+          <div class="phone-mockup">
+            <div class="phone-screen">
+              <img src="InTela.jpeg" alt="Tela principal do aplicativo InTela buscando dispositivos na rede Wi-Fi">
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ROTASCAN -->
+      <article class="app-card">
+        <div class="app-content">
+          <div class="app-meta">
+            <span class="app-tag emerald">OCR Offline • Logística</span>
+            <span class="pkg-id">br.com.rmax9k.rotascan</span>
+          </div>
+          <h2>RotaScan</h2>
+          <p class="app-desc">Leitor OCR offline para etiquetas de pacotes (padrão Mercado Livre). Captura destinatário e endereço pela câmera e exporta o lote pronto para importar no app Circuit.</p>
+          <ul class="feature-list">
+            <li><span class="check-icon">✓</span> Reconhecimento de texto 100% offline com enquadramento guiado</li>
+            <li><span class="check-icon">✓</span> Tratamento inteligente de CEPs genéricos e múltiplos pacotes</li>
+            <li><span class="check-icon">✓</span> Exportação direta em formato CSV compatível com o Circuit</li>
+          </ul>
+          <div class="action-group">
+            <a href="https://github.com/Rhaoni12/RotaScan/releases/latest/download/RotaScan-release.apk" class="btn btn-primary">Baixar APK (Última Versão)</a>
+            <button class="btn btn-secondary" onclick="copyRepo('https://github.com/Rhaoni12/RotaScan')">Copiar p/ Obtainium</button>
+            <a href="https://github.com/Rhaoni12/RotaScan" target="_blank" rel="noopener" class="btn btn-ghost">Ver no GitHub</a>
+          </div>
+        </div>
+        <div class="app-visual">
+          <div class="phone-mockup">
+            <div class="phone-screen">
+              <img src="RotaScan.jpeg" alt="Tela da câmera do RotaScan com guia verde para leitura de etiquetas">
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="compatibility-box">
+      <div class="compatibility-header">
+        <h3>Compatibilidade e Relato de Falhas</h3>
+        <div class="hardware-badges">
+          <span class="hw-badge">Android Smartphones</span>
+          <span class="hw-badge">Smart TV TCL C6K</span>
+          <span class="hw-badge">TV Stick Allwinner H313</span>
+        </div>
+      </div>
+      <p>Estes aplicativos foram desenvolvidos e validados nos equipamentos listados acima. Devido às diferenças entre fabricantes de aparelhos Android e TV Boxes, caso encontre alguma falha ou incompatibilidade no seu dispositivo, abra um relato técnico informando o modelo do aparelho e a versão do sistema:</p>
+      <div class="feedback-links">
+        <a href="https://github.com/Rhaoni12/LinkPad/issues/new" target="_blank" rel="noopener" class="btn btn-ghost">Reportar problema no LinkPad</a>
+        <a href="https://github.com/Rhaoni12/InTela/issues/new" target="_blank" rel="noopener" class="btn btn-ghost">Reportar problema no InTela</a>
+        <a href="https://github.com/Rhaoni12/RotaScan/issues/new" target="_blank" rel="noopener" class="btn btn-ghost">Reportar problema no RotaScan</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Desenvolvido por <strong>rMax9K</strong> (<a href="https://github.com/Rhaoni12" target="_blank" rel="noopener">github.com/Rhaoni12</a>) • Distribuído gratuitamente sob código aberto.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast">Link copiado para a área de transferência!</div>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    const root = document.documentElement;
+
+    const savedTheme = localStorage.getItem('rmax9k-theme') || 'obsidian';
+    root.setAttribute('data-theme', savedTheme);
+    themeLabel.textContent = savedTheme === 'solaris' ? 'Tema: Solaris' : 'Tema: Obsidian';
+
+    themeToggle.addEventListener('click', () => {
+      const current = root.getAttribute('data-theme');
+      const next = current === 'obsidian' ? 'solaris' : 'obsidian';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('rmax9k-theme', next);
+      themeLabel.textContent = next === 'solaris' ? 'Tema: Solaris' : 'Tema: Obsidian';
+    });
+
+    function copyRepo(url) {
+      navigator.clipboard.writeText(url).then(() => {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2600);
+      });
+    }
+
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles = [];
+    const mouse = { x: -1000, y: -1000 };
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    resize();
+
+    const count = Math.min(42, Math.floor((width * height) / 28000));
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.8 + 0.8
+      });
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      const isSolaris = root.getAttribute('data-theme') === 'solaris';
+      const nodeColor = isSolaris ? 'rgba(217, 119, 6, 0.25)' : 'rgba(56, 189, 248, 0.25)';
+      const lineBase = isSolaris ? '217, 119, 6' : '56, 189, 248';
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = nodeColor;
+        ctx.fill();
+
+        const dxMouse = p.x - mouse.x;
+        const dyMouse = p.y - mouse.y;
+        const distMouse = Math.hypot(dxMouse, dyMouse);
+        if (distMouse < 160) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = `rgba(${lineBase}, ${(1 - distMouse / 160) * 0.28})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(${lineBase}, ${(1 - dist / 130) * 0.12})`;
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
