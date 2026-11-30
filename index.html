@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>rMax9K — Utilitários Android Gratuitos e Open-Source</title>
   <meta name="description" content="Aplicativos Android gratuitos, offline e sem anúncios: LinkPad, InTela e RotaScan.">
+
+  <!-- Open Graph (Prévia para WhatsApp, Telegram e Redes Sociais) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rhaoni12.github.io/">
+  <meta property="og:title" content="rMax9K — Utilitários Android Gratuitos">
+  <meta property="og:description" content="LinkPad (Controle Bluetooth HID), InTela (Transferência Wi-Fi) e RotaScan (OCR para Circuit). 100% gratuitos, offline e sem anúncios.">
+  <meta property="og:image" content="https://rhaoni12.github.io/LinkPad.jpeg">
+  <meta name="theme-color" content="#07090e">
+
+  <!-- Favicon SVG embutido -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f17'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23f1f5f9' font-family='monospace' font-weight='700' font-size='26'%3ErM%3C/text%3E%3C/svg%3E">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -217,7 +229,7 @@
     }
 
     .apps-section {
-      padding: 20px 0 60px;
+      padding: 20px 0 48px;
       display: flex;
       flex-direction: column;
       gap: 36px;
@@ -272,11 +284,18 @@
       border-color: rgba(16, 185, 129, 0.25);
     }
 
-    .pkg-id {
+    .version-badge {
+      display: none;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--text-muted);
+      font-size: 0.74rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
     }
+
+    .version-badge.loaded { display: inline-block; }
 
     .app-content h2 {
       font-size: 1.85rem;
@@ -392,6 +411,50 @@
       display: block;
     }
 
+    /* Guia de Instalação (FAQ) */
+    .install-faq {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px 28px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(12px);
+    }
+
+    .install-faq summary {
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-primary);
+    }
+
+    .install-faq summary::-webkit-details-marker { display: none; }
+
+    .install-faq summary::after {
+      content: '+';
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.2rem;
+      color: var(--accent-primary);
+    }
+
+    .install-faq[open] summary::after { content: '−'; }
+
+    .faq-steps {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      gap: 10px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .faq-steps strong { color: var(--text-primary); }
+
     .compatibility-box {
       background: var(--surface-card);
       border: 1px solid var(--border-subtle);
@@ -499,7 +562,7 @@
         <span>100% Gratuitos • Sem Anúncios • Funcionamento Offline</span>
       </div>
       <h1>Utilitários Android diretos ao ponto para TV, Rede Local e Logística.</h1>
-      <p>Aplicativos leves desenvolvidos para resolver problemas reais do dia a dia sem assinaturas, sem telemetria e com código aberto no GitHub.</p>
+      <p>Aplicativos leves desenvolvidos para resolver problemas reais do dia a dia sem assinaturas, sem telemetria e de código aberto.</p>
       <div class="trust-strip">
         <div class="trust-item">✓ APKs assinados</div>
         <div class="trust-item">✓ Compatível com Obtainium</div>
@@ -513,6 +576,7 @@
         <div class="app-content">
           <div class="app-meta">
             <span class="app-tag amber">Bluetooth HID • TV & PC</span>
+            <span class="version-badge" data-repo="LinkPad"></span>
           </div>
           <h2>LinkPad</h2>
           <p class="app-desc">Transforme o smartphone em um controle remoto Bluetooth, touchpad e teclado completo para Smart TVs, TV Box e computadores — sem precisar instalar nada na TV.</p>
@@ -522,9 +586,10 @@
             <li><span class="check-icon">✓</span> Temporizador de desligamento (Sleep Timer) em segundo plano</li>
           </ul>
           <div class="action-group">
-            <a href="https://github.com/Rhaoni12/LinkPad/releases/latest/download/LinkPad-release.apk" class="btn btn-primary">Baixar APK (Última Versão)</a>
-            <button class="btn btn-secondary" onclick="copyRepo('https://github.com/Rhaoni12/LinkPad')">Copiar p/ Obtainium</button>
-            <a href="https://github.com/Rhaoni12/LinkPad" target="_blank" rel="noopener" class="btn btn-ghost">Código & PC Server</a>
+            <a href="https://github.com/Rhaoni12/LinkPad/releases/latest/download/LinkPad-release.apk" class="btn btn-primary">Baixar APK</a>
+            <a href="https://github.com/Rhaoni12/LinkPad/releases/latest/download/LinkPad_server.exe" class="btn btn-secondary">PC Server (.exe)</a>
+            <button class="btn btn-ghost" onclick="copyRepo('https://github.com/Rhaoni12/LinkPad')">Obtainium</button>
+            <a href="https://github.com/Rhaoni12/LinkPad" target="_blank" rel="noopener" class="btn btn-ghost">GitHub</a>
           </div>
         </div>
         <div class="app-visual">
@@ -541,6 +606,7 @@
         <div class="app-content">
           <div class="app-meta">
             <span class="app-tag">Rede Local • Wi-Fi</span>
+            <span class="version-badge" data-repo="InTela"></span>
           </div>
           <h2>InTela</h2>
           <p class="app-desc">Envie APKs, vídeos e pastas inteiras entre celular, Smart TV e PC pela rede Wi-Fi local.</p>
@@ -550,7 +616,7 @@
             <li><span class="check-icon">✓</span> Transferência direta na rede local sem depender de internet</li>
           </ul>
           <div class="action-group">
-            <a href="https://github.com/Rhaoni12/InTela/releases/latest/download/InTela-release.apk" class="btn btn-primary">Baixar APK (Última Versão)</a>
+            <a href="https://github.com/Rhaoni12/InTela/releases/latest/download/InTela-release.apk" class="btn btn-primary">Baixar APK</a>
             <button class="btn btn-secondary" onclick="copyRepo('https://github.com/Rhaoni12/InTela')">Copiar p/ Obtainium</button>
             <a href="https://github.com/Rhaoni12/InTela" target="_blank" rel="noopener" class="btn btn-ghost">Ver no GitHub</a>
           </div>
@@ -569,6 +635,7 @@
         <div class="app-content">
           <div class="app-meta">
             <span class="app-tag emerald">OCR Offline • Logística</span>
+            <span class="version-badge" data-repo="RotaScan"></span>
           </div>
           <h2>RotaScan</h2>
           <p class="app-desc">Leitor OCR offline para etiquetas de pacotes. Captura destinatário e endereço pela câmera e exporta o lote no padrão do app Circuit.</p>
@@ -578,7 +645,7 @@
             <li><span class="check-icon">✓</span> Exportação direta em formato CSV compatível com o Circuit</li>
           </ul>
           <div class="action-group">
-            <a href="https://github.com/Rhaoni12/RotaScan/releases/latest/download/RotaScan-release.apk" class="btn btn-primary">Baixar APK (Última Versão)</a>
+            <a href="https://github.com/Rhaoni12/RotaScan/releases/latest/download/RotaScan-release.apk" class="btn btn-primary">Baixar APK</a>
             <button class="btn btn-secondary" onclick="copyRepo('https://github.com/Rhaoni12/RotaScan')">Copiar p/ Obtainium</button>
             <a href="https://github.com/Rhaoni12/RotaScan" target="_blank" rel="noopener" class="btn btn-ghost">Ver no GitHub</a>
           </div>
@@ -592,6 +659,15 @@
         </div>
       </article>
     </section>
+
+    <details class="install-faq">
+      <summary>Como instalar os APKs no Android (Aviso de Fontes Desconhecidas / Play Protect)</summary>
+      <div class="faq-steps">
+        <p><strong>1.</strong> Baixe o arquivo <code>.apk</code> clicando no botão do aplicativo desejado acima e toque sobre ele ao finalizar o download.</p>
+        <p><strong>2.</strong> Caso o Android peça permissão para <strong>Instalar apps desconhecidos</strong> pelo navegador, ative a chave e volte à tela anterior.</p>
+        <p><strong>3.</strong> Por serem distribuídos gratuitamente fora da Play Store, o <strong>Google Play Protect</strong> pode exibir um aviso padrão de aplicativo não verificado. Basta tocar em <strong>Mais detalhes > Instalar assim mesmo</strong> (todo o código-fonte é público no GitHub para conferência).</p>
+      </div>
+    </details>
 
     <section class="compatibility-box">
       <div class="compatibility-header">
@@ -643,6 +719,20 @@
         setTimeout(() => toast.classList.remove('show'), 2600);
       });
     }
+
+    // Busca automática da versão mais recente nas Releases do GitHub
+    document.querySelectorAll('.version-badge').forEach(badge => {
+      const repo = badge.getAttribute('data-repo');
+      fetch(`https://api.github.com/repos/Rhaoni12/${repo}/releases/latest`)
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (data && data.tag_name) {
+            badge.textContent = data.tag_name;
+            badge.classList.add('loaded');
+          }
+        })
+        .catch(() => {});
+    });
 
     const canvas = document.getElementById('bg-canvas');
     const ctx = canvas.getContext('2d');
